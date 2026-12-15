@@ -1,0 +1,8 @@
+.venv
+__pycache__/
+*.npz
+*.npy
+*.pkl
+results/
+figures/*.pdf
+figures/unstart_frame.png
