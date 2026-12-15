@@ -6,3 +6,4 @@ __pycache__/
 results/
 figures/*.pdf
 figures/unstart_frame.png
+figures/scramjet_*.png

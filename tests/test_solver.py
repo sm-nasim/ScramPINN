@@ -41,3 +41,18 @@ def test_ramp_pressure_matches_theory():
     p_num = f["p"][seg, 0].mean() / fs.p
     assert abs(p_num / oblique_jump(fs.M, inlet.ramp_deg)[1] - 1) < 0.02
     assert np.isfinite(f["p"]).all() and (f["p"] > 0).all()
+
+
+def test_engine_runs_and_burns():
+    """Short cold + fuelled run of the full engine on a coarse grid: finite, fuel burns, heat raises T."""
+    import jax.numpy as jnp
+    from scrampinn.engine import Engine, engine_fields, make_engine_solver
+    eng = Engine()
+    g = make_grid(eng, 172, 24)
+    adv, thrust, init, _ = make_engine_solver(eng, g, Freestream())
+    U, t = adv(init(), 600, 0.0, jnp.array(0.0))
+    Tc = engine_fields(U)["T"].max()
+    U, t = adv(U, 600, 0.25, t)
+    f = engine_fields(U)
+    assert np.all(np.isfinite(f["p"])) and f["T"].max() > Tc + 300
+    assert np.isfinite(float(thrust(U)))
