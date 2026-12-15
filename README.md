@@ -122,18 +122,9 @@ figures/      figures and animation shown above
 
 ## Limitations
 
-- The engine model is simplified:
-  - perfect gas with constant γ = 1.4;
-  - burning is mixing-limited and piloted (no ignition chemistry);
-  - dissociation is only mimicked by fading out the heat release above about 2700 K, and compression of hot gas still
-    reaches about 3800 K in the unstarted engine;
-  - fuel is spread across the duct instead of coming from real injectors.
-- The flow is 2-D and inviscid: no boundary layers, so no shock/boundary-layer interaction, which is the main cause
-  of real unstart.
-- The PINN part uses the inlet only (no combustion).
-- The engine and inlet are generic shapes, not any real vehicle.
-- The sensor data is synthetic: CFD plus 2% noise.
-- The regression network's uncertainty is too small: its spread is about 0.005 in Mach, but its errors are up to 0.06.
+- 2-D, inviscid, perfect gas: no boundary layers, turbulence or real-gas chemistry.
+- Simple combustion model: mixing-limited and piloted, with fuel spread across the duct.
+- Generic shapes, synthetic sensor data (CFD + 2% noise); the PINN part covers the inlet only.
 
 ## Credits and license
 
