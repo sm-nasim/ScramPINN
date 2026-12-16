@@ -4,11 +4,12 @@
 
 ![tests](https://github.com/sm-nasim/ScramPINN/actions/workflows/tests.yml/badge.svg)
 
-<p align="center"><img src="figures/scramjet.gif" width="95%"></p>
-<p align="center"><em>A Mach 5 hydrogen scramjet over 26 ms. (a) Temperature: the flame starts at the fuel injectors.
-(b) Pressure: the shock waves made by the inlet ramps and the cowl. (c) Thrust. The engine starts cold, then fuel is
-turned on and it produces thrust. Then it is over-fuelled: the combustion pressure pushes a shock up the engine and out
-of the inlet (unstart), and the thrust collapses into drag.</em></p>
+<p align="center"><img src="figures/scramjet_how_it_works.gif" width="100%"></p>
+<p align="center"><em>The simulated Mach 5 hydrogen scramjet, in three stages:
+(1) normal operation, where the inlet shocks compress the air and the fuel burns at supersonic speed;
+(2) more fuel, where the combustor chokes and a shock moves upstream;
+(3) too much fuel, where the shock is thrown out of the inlet and thrust turns into drag (unstart).
+Colours are the computed gas temperature, thin dark lines are shock waves, and the white dashes move with the computed air flow.</em></p>
 
 ## How a scramjet works, in plain words
 
@@ -49,6 +50,12 @@ This project does two things:
   - a *control-volume conservation loss*, which checks that mass, momentum and energy balance over small boxes.
 - **Inverse problem**: recover the flight condition and the full flow field from noisy wall taps (2% noise), with
   an ensemble of networks to estimate uncertainty.
+
+## The engine over time
+
+<p align="center"><img src="figures/scramjet.gif" width="95%"></p>
+<p align="center"><em>The same run as data, over 26 ms. (a) Temperature. (b) Pressure. (c) Net thrust: the engine starts cold,
+produces thrust once the fuel is on, gives even more thrust in dual mode, and then loses it all when it unstarts.</em></p>
 
 ## Key results
 
@@ -105,7 +112,8 @@ python experiments/run_pinn.py --case 0 --mode forward --integral   # forward PI
 python experiments/run_pinn.py --case 0 --mode inverse --fixes --seeds 0 1 2 3          # PINN-only inverse
 python experiments/baseline_regression.py                           # flight condition from taps
 python experiments/run_pinn.py --case 0 --mode assim --fixes --seeds 0 1 2 3            # two-stage method
-python experiments/engine_transient.py && python experiments/animate_engine.py          # full engine + animation
+python experiments/engine_transient.py                              # full engine run (GPU, ~1 min)
+python experiments/animate_schematic.py && python experiments/animate_engine.py         # animations
 pytest -q tests
 ```
 

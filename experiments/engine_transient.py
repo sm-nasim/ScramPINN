@@ -30,6 +30,7 @@ from scrampinn.engine import Engine, F_ST, G0, engine_fields, make_engine_solver
 from scrampinn.euler import Freestream  # noqa: E402
 from scrampinn.geometry import make_grid  # noqa: E402
 
+SNAPS = (9.0, 15.0, 25.0)      # full-resolution snapshots (ms): scram mode, dual mode, unstarted
 SCHEDULE = [(0.0, 0.0), (3.0, 0.0), (5.0, 0.25), (10.0, 0.25), (16.0, 0.8), (26.0, 0.8)]   # (ms, phi)
 
 
@@ -52,7 +53,7 @@ def main():
     U, t = init(), jnp.array(0.0)
     xc = g.xc[:, 0]
     t_end = SCHEDULE[-1][0]
-    frames, T_hist, F_hist, P_hist, X_hist = [], [], [], [], []
+    frames, T_hist, F_hist, P_hist, X_hist, snaps = [], [], [], [], [], {}
     steps, t0 = 400, time.time()
     while float(t) * 1e3 < t_end:
         t_ms = float(t) * 1e3
@@ -69,6 +70,9 @@ def main():
         Fx = float(thrust(U))
         frames.append(np.stack([f["p"], f["T"], f["Y"], f["M"]])[:, ::2].astype(np.float32))
         T_hist.append(float(t) * 1e3); F_hist.append(Fx); P_hist.append(phi); X_hist.append(xs)
+        for ts in SNAPS:
+            if ts not in snaps and T_hist[-1] >= ts:
+                snaps[ts] = np.stack([f[q] for q in ("rho", "u", "v", "p", "T", "Y")]).astype(np.float32)
         k = len(T_hist)
         if k % 10 == 0:
             isp = Fx / (phi * F_ST * mdot * G0) if phi > 0 else float("nan")
@@ -77,7 +81,9 @@ def main():
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     np.savez_compressed(a.out, frames=np.array(frames), t=np.array(T_hist), thrust=np.array(F_hist),
                         phi=np.array(P_hist), x_sub=np.array(X_hist), xv=g.xv[::2], yv=g.yv[::2],
-                        xc=g.xc[::2], p_inf=fs.p, T_inf=fs.T, M_inf=fs.M, mdot_air=mdot, F_ST=F_ST)
+                        xc=g.xc[::2], p_inf=fs.p,
+                        snap_t=np.array(sorted(snaps)), snaps=np.array([snaps[k] for k in sorted(snaps)]),
+                        xv_full=g.xv, yv_full=g.yv, xc_full=g.xc, yc_full=g.yc, u_inf=fs.u, T_inf=fs.T, M_inf=fs.M, mdot_air=mdot, F_ST=F_ST)
     print("wrote", a.out)
 
 
